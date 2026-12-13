@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>UDAI Python for Data Engineers</title><style>body{font:16px/1.65 system-ui;background:#f1f5fa;color:#18334f;margin:0}main{max-width:960px;margin:auto;padding:24px}header,section,nav{background:white;padding:24px;margin:16px 0;border-radius:12px}header{background:#123c70;color:white}h2{color:#123c70}pre{background:#10243a;color:#eaf4ff;padding:18px;overflow:auto;border-radius:8px;line-height:1.5}button{background:#1464a0;color:white;border:0;border-radius:6px;padding:9px 15px;cursor:pointer}a{color:#1464a0}input{padding:12px;width:90%;font:inherit}.flow{display:flex;gap:8px;flex-wrap:wrap}.flow span{background:#e3eefb;padding:8px 15px;border-radius:6px}small{color:#52657b}
+.lesson{border-left:4px solid #2676b8;padding:0 18px;margin:24px 0}.lesson h3{color:#164c7b}.output{background:#edf5ef;color:#174b30}aside{background:#fff5df;padding:14px;border-radius:8px;margin:16px 0}h4{margin-bottom:6px}pre{white-space:pre-wrap;overflow-wrap:anywhere}button:hover{background:#0b4577}section{scroll-margin-top:15px}code{background:#edf2f7;padding:2px 5px} @media print{button,nav{display:none}section{break-inside:auto}}</style><main><header><h1>UDAI | Python for Data Engineers</h1><p>Beginner-friendly expanded edition • 38 chapters • theory, examples and practical labs</p><p>Rise with Data, &amp; Lead with AI to Innovate Future.</p></header><nav><h2>Learning roadmap</h2><p>Run each lab independently. Optional dependencies: requests numpy pandas pyarrow duckdb pydantic tzdata. Use separate environments for Spark and Airflow. Cloud examples may incur charges.</p><input id="search" oninput="filterLabs()" placeholder="Search labs (regex, SQL, Spark...)"/><ol><li><a href="#lab1">Environment setup: Windows and WSL</a></li><li><a href="#lab2">Variables, types and conversion</a></li><li><a href="#lab3">Input, operators and formatting</a></li><li><a href="#lab4">Strings and Unicode</a></li><li><a href="#lab5">Lists, tuples, sets and dictionaries</a></li><li><a href="#lab6">Conditions and loops</a></li><li><a href="#lab7">Functions, arguments and scope</a></li><li><a href="#lab8">Comprehensions, sorting and lambda</a></li><li><a href="#lab9">Exceptions and defensive programming</a></li><li><a href="#lab10">Files, pathlib and context managers</a></li><li><a href="#lab11">CSV and JSON</a></li><li><a href="#lab12">Regex foundations</a></li><li><a href="#lab13">Regex groups, lookarounds and flags</a></li><li><a href="#lab14">Regex cleaning and splitting</a></li><li><a href="#lab15">Dates, time zones and timestamps</a></li><li><a href="#lab16">Iterators, generators and itertools</a></li><li><a href="#lab17">Decorators and closures</a></li><li><a href="#lab18">OOP, dataclasses and typing</a></li><li><a href="#lab19">Modules, packages and configuration</a></li><li><a href="#lab20">Logging and observability</a></li><li><a href="#lab21">Testing with unittest and assertions</a></li><li><a href="#lab22">SQL with SQLite and transactions</a></li><li><a href="#lab23">REST APIs, pagination and retries</a></li><li><a href="#lab24">NumPy arrays and vectorization</a></li><li><a href="#lab25">Pandas cleaning and nullable types</a></li><li><a href="#lab26">Pandas joins, groupby and windows</a></li><li><a href="#lab27">Parquet, Arrow and DuckDB</a></li><li><a href="#lab28">Concurrency: threads, processes and async</a></li><li><a href="#lab29">Performance, memory and profiling</a></li><li><a href="#lab30">PySpark: distributed data processing</a></li><li><a href="#lab31">Cloud integration: GCP BigQuery</a></li><li><a href="#lab32">Airflow orchestration</a></li><li><a href="#lab33">Capstone: idempotent ETL pipeline</a></li><li><a href="#lab34">Advanced Python: collections and functional tools</a></li><li><a href="#lab35">Schema validation and data contracts</a></li><li><a href="#lab36">Incremental loads, CDC and watermarks</a></li><li><a href="#lab37">Compression, hashing and atomic publishing</a></li><li><a href="#lab38">Interview lab: complexity and deduplication</a></li></ol></nav><section id="lab1"><small>LAB 01</small><h2>Environment setup: Windows and WSL</h2><div class="lesson"><h3>Understand the concept</h3><p>Python is an interpreted programming language: the interpreter executes your source code. VS Code is an editor, not the interpreter. A terminal runs commands, while a .py file contains Python statements.</p><h3>Why data engineers need it</h3><p>A virtual environment is a project-specific directory containing an interpreter reference and installed packages. It prevents one project's dependencies from conflicting with another. pip installs packages into the selected environment. requirements.txt records dependencies for reproducibility.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini1')">Copy code</button><pre id="mini1">print("Hello, Data Engineer!")</pre><h4>Expected result</h4><pre class="output">Hello, Data Engineer!</pre><aside><strong>Common mistake:</strong> Do not paste terminal commands into a Python file. Select the same interpreter in VS Code that you use in the terminal.</aside><h3>Apply it in a practical lab</h3></div><h3>First-time setup checklist</h3><p>Install Python 3.12 and VS Code, then install the Microsoft Python extension. Open a project folder using File &gt; Open Folder. Open Terminal &gt; New Terminal. Create and activate the environment using the OS-specific commands below. Select Python: Select Interpreter using Ctrl+Shift+P. Save hello.py and run python hello.py.</p><h4>Windows PowerShell</h4><button onclick="copyCode(this,'extra1_0')">Copy</button><pre id="extra1_0">py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip --version</pre><h4>WSL Ubuntu</h4><button onclick="copyCode(this,'extra1_1')">Copy</button><pre id="extra1_1">sudo apt install python3-venv
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip --version</pre><p>Use Python 3.11 or 3.12 and the Microsoft Python extension in VS Code. Create an isolated environment per project. In VS Code choose Python: Select Interpreter and select .venv. Run the Windows or Linux commands, not both.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Common terminal commands after activating the environment</h3><button onclick="copyCode(this,'code1')">Copy code</button><pre id="code1">python -m pip install --upgrade pip
+python --version
+python -m pip freeze &gt; requirements.txt
+# When finished working:
+deactivate</pre><h3>Expected output</h3><pre>Python 3.12.x (version depends on installation). If PowerShell blocks activation, use .venv\Scripts\python.exe directly. On Ubuntu install python3-venv if missing.</pre><h3>Practice challenge</h3><p>Create a folder python-de, open it in VS Code, and create hello.py.</p></section><section id="lab2"><small>LAB 02</small><h2>Variables, types and conversion</h2><div class="lesson"><h3>Understand the concept</h3><p>A variable is a name bound to an object. Python determines the object's type at runtime. Integers represent whole numbers, floats approximate decimals, strings represent text, and None represents absence. bool has True and False values.</p><h3>Why data engineers need it</h3><p>A CSV reader often returns strings even for numeric columns. Convert amounts before summing but keep identifiers as strings to preserve leading zeros. Use Decimal for exact decimal arithmetic.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini2')">Copy code</button><pre id="mini2">customer_id = "0012"
+amount = int("250")
+print(customer_id, amount + 50, type(amount).__name__)</pre><h4>Expected result</h4><pre class="output">0012 300 int</pre><aside><strong>Common mistake:</strong> int('12.5') fails; bool('False') is True because the string is nonempty.</aside><h3>Apply it in a practical lab</h3></div><p>Python names refer to objects. Use int for counts, float for approximate measurements, Decimal for money, str for identifiers, bool for flags and None for missing values.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code2')">Copy code</button><pre id="code2">from decimal import Decimal
+raw = "120"
+quantity = int(raw)
+price = Decimal("19.95")
+print(type(quantity).__name__)
+print(quantity * price)
+print(None is None)</pre><h3>Expected output</h3><pre>int
+2394.00
+True</pre><h3>Practice challenge</h3><p>Convert a numeric string with leading zeros; explain why customer IDs should remain strings.</p></section><section id="lab3"><small>LAB 03</small><h2>Input, operators and formatting</h2><div class="lesson"><h3>Understand the concept</h3><p>Operators perform calculations or comparisons. / produces a float; // floors a quotient; % gives the remainder; ** raises to a power. Comparisons produce booleans. and, or and not combine conditions.</p><h3>Why data engineers need it</h3><p>Use arithmetic for revenue calculations and comparisons for quality rules. input() reads keyboard text; f-strings insert expressions into a string.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini3')">Copy code</button><pre id="mini3">rows = 103
+batch_size = 20
+print(rows // batch_size, rows % batch_size)
+print(f"Revenue: {1250.5:.2f}")</pre><h4>Expected result</h4><pre class="output">5 3
+Revenue: 1250.50</pre><aside><strong>Common mistake:</strong> = assigns a value; == compares values. Never use eval to convert user input.</aside><h3>Apply it in a practical lab</h3></div><p>input returns a string. Convert before arithmetic. // is floor division, % is remainder, and f-strings format values.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code3')">Copy code</button><pre id="code3"># Input example: 12
+rows = int(input("Rows: "))
+print(f"Batches: {(rows + 4) // 5}")
+print(f"Remainder: {rows % 5}")</pre><h3>Expected output</h3><pre>Rows: 12
+Batches: 3
+Remainder: 2</pre><h3>Practice challenge</h3><p>Handle invalid input using try/except.</p></section><section id="lab4"><small>LAB 04</small><h2>Strings and Unicode</h2><div class="lesson"><h3>Understand the concept</h3><p>A string is an immutable sequence of Unicode characters. Indexing starts at zero; negative indexes count from the end. A slice [start:stop:step] excludes stop. Methods such as strip, lower and replace return new strings.</p><h3>Why data engineers need it</h3><p>Clean customer names and extract parts of filenames before matching records. split returns a list; join combines strings using a delimiter.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini4')">Copy code</button><pre id="mini4">name = "  HYDERABAD  "
+print(name.strip().lower())
+print("sales_2026.csv"[-3:])
+print("|".join(["A", "B"]))</pre><h4>Expected result</h4><pre class="output">hyderabad
+csv
+A|B</pre><aside><strong>Common mistake:</strong> strip does not remove internal whitespace. Calling lower without assigning its result does not change the original string.</aside><h3>Apply it in a practical lab</h3></div><p>Strings are immutable. Normalize whitespace and case before matching business keys. Slicing excludes the end index.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code4')">Copy code</button><pre id="code4">raw = "  Hyderabad,IN  "
+city, country = raw.strip().split(",")
+print(city.lower(), country)
+print(city[:5])
+print("café".encode("utf-8"))</pre><h3>Expected output</h3><pre>hyderabad IN
+Hyder
+b'caf\xc3\xa9'</pre><h3>Practice challenge</h3><p>Normalize a list of inconsistent city names.</p></section><section id="lab5"><small>LAB 05</small><h2>Lists, tuples, sets and dictionaries</h2><div class="lesson"><h3>Understand the concept</h3><p>Collections store multiple values. A list is ordered and mutable; a tuple is ordered and cannot have its slots reassigned; a set stores unique hashable values; a dictionary maps unique hashable keys to values.</p><h3>Why data engineers need it</h3><p>Use lists for batches, tuples for composite keys, sets for duplicate detection and dictionaries for records or lookup tables. Dictionary get supplies a default when a key is absent.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini5')">Copy code</button><pre id="mini5">row = {"id": 1, "amount": 50}
+ids = [1, 1, 2]
+print(row.get("amount"))
+print(sorted(set(ids)))</pre><h4>Expected result</h4><pre class="output">50
+[1, 2]</pre><aside><strong>Common mistake:</strong> Sets have no guaranteed iteration order. A tuple can contain a mutable list. Assigning a list to another name does not copy it.</aside><h3>Apply it in a practical lab</h3></div><p>Lists preserve order and are mutable; tuples are immutable containers; sets deduplicate hashable values; dictionaries map keys to values.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code5')">Copy code</button><pre id="code5">rows = ["A", "B", "A"]
+print(list(dict.fromkeys(rows)))
+print(sorted(set(rows)))
+key = ("APAC", 2026)
+sales = {key: 100}
+print(sales.get(key, 0))</pre><h3>Expected output</h3><pre>['A', 'B']
+['A', 'B']
+100</pre><h3>Practice challenge</h3><p>Group sales by a composite key.</p></section><section id="lab6"><small>LAB 06</small><h2>Conditions and loops</h2><div class="lesson"><h3>Understand the concept</h3><p>Control flow determines which statements execute. if tests a condition, elif tests alternatives, else handles the remaining cases. for iterates over an iterable; while repeats while a condition holds. Indentation defines blocks.</p><h3>Why data engineers need it</h3><p>Loop through incoming rows, validate each record and route invalid rows to a rejection collection. enumerate adds an index; range excludes its stop value.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini6')">Copy code</button><pre id="mini6">for amount in [10, -5, 20]:
+    if amount &lt; 0:
+        continue
+    print(amount)</pre><h4>Expected result</h4><pre class="output">10
+20</pre><aside><strong>Common mistake:</strong> A while loop must eventually change its condition. Do not remove items from a list while iterating over it.</aside><h3>Apply it in a practical lab</h3></div><p>Use conditions to route records and loops to process collections. continue skips a record; break exits the loop.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code6')">Copy code</button><pre id="code6">values = [10, None, -2, 20]
+valid = []
+for value in values:
+    if value is None or value &lt; 0:
+        continue
+    valid.append(value)
+print(valid, sum(valid))</pre><h3>Expected output</h3><pre>[10, 20] 30</pre><h3>Practice challenge</h3><p>Add a separate rejected-record list.</p></section><section id="lab7"><small>LAB 07</small><h2>Functions, arguments and scope</h2><div class="lesson"><h3>Understand the concept</h3><p>A function is a named reusable block. Parameters are names in the definition; arguments are values supplied by callers. return sends a result back and ends execution. Local variables belong to the function call.</p><h3>Why data engineers need it</h3><p>Create independent extract, transform and load functions. Default arguments simplify calls; keyword arguments make intent clear. Pure transformations are easier to test.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini7')">Copy code</button><pre id="mini7">def net_amount(amount, tax=0.1):
+    return round(amount * (1 + tax), 2)
+print(net_amount(100))
+print(net_amount(100, tax=0.2))</pre><h4>Expected result</h4><pre class="output">110.0
+120.0</pre><aside><strong>Common mistake:</strong> print is not return. Mutable defaults such as [] are shared across calls; use None and create a fresh list.</aside><h3>Apply it in a practical lab</h3></div><p>Functions make transformations reusable. Prefer explicit parameters and avoid mutable default arguments. *args collects positional values and **kwargs collects keyword values.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code7')">Copy code</button><pre id="code7">def clean(name: str, *, upper=False) -&gt; str:
+    result = name.strip()
+    return result.upper() if upper else result
+
+def total(*values):
+    return sum(values)
+print(clean("  apac ", upper=True))
+print(total(1, 2, 3))</pre><h3>Expected output</h3><pre>APAC
+6</pre><h3>Practice challenge</h3><p>Write a function that validates an amount and returns None for invalid values.</p></section><section id="lab8"><small>LAB 08</small><h2>Comprehensions, sorting and lambda</h2><div class="lesson"><h3>Understand the concept</h3><p>A comprehension constructs a collection from an iterable using an expression and optional filter. A lambda is a small anonymous function containing one expression. sorted accepts a key function to decide ordering.</p><h3>Why data engineers need it</h3><p>Use comprehensions for simple column transformations and filters; use sorted with a tuple key for multi-column sorting. map and filter return lazy iterators in Python 3.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini8')">Copy code</button><pre id="mini8">values = [1, 2, 3, 4]
+print([x*x for x in values if x % 2 == 0])
+print(sorted(["abc", "x"], key=len))</pre><h4>Expected result</h4><pre class="output">[4, 16]
+['x', 'abc']</pre><aside><strong>Common mistake:</strong> Avoid deeply nested comprehensions; use ordinary loops when readability suffers. list.sort changes the list and returns None.</aside><h3>Apply it in a practical lab</h3></div><p>Comprehensions express simple transformations. sorted returns a new list; key defines the sorting criterion.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code8')">Copy code</button><pre id="code8">rows = [{"id": 1, "sales": 20},
+        {"id": 2, "sales": 10}]
+print([r["id"] for r in rows if r["sales"] &gt; 15])
+print(sorted(rows, key=lambda r: r["sales"]))
+print({r["id"]: r["sales"] for r in rows})</pre><h3>Expected output</h3><pre>[1]
+[{'id': 2, 'sales': 10}, {'id': 1, 'sales': 20}]
+{1: 20, 2: 10}</pre><h3>Practice challenge</h3><p>Sort by sales descending and then ID ascending.</p></section><section id="lab9"><small>LAB 09</small><h2>Exceptions and defensive programming</h2><div class="lesson"><h3>Understand the concept</h3><p>An exception is an object describing a runtime failure. try contains risky operations; except handles selected failures; else runs on success; finally performs cleanup. raise signals a failure deliberately.</p><h3>Why data engineers need it</h3><p>Bad source records should be distinguished from infrastructure failures. Quarantine invalid data but allow unexpected failures to stop a pipeline so orchestration can retry or alert.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini9')">Copy code</button><pre id="mini9">for value in ["42", "bad"]:
+    try:
+        print(int(value))
+    except ValueError:
+        print("Invalid number")</pre><h4>Expected result</h4><pre class="output">42
+Invalid number</pre><aside><strong>Common mistake:</strong> Do not use bare except or silently pass. Catch only errors you know how to handle.</aside><h3>Apply it in a practical lab</h3></div><p>Catch specific exceptions, preserve useful error context and avoid silently dropping data. finally runs during normal exception unwinding.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code9')">Copy code</button><pre id="code9">def parse(raw):
+    try:
+        return int(raw)
+    except (ValueError, TypeError):
+        return None
+for raw in ["10", "bad", None]:
+    print(raw, "-&gt;", parse(raw))</pre><h3>Expected output</h3><pre>10 -&gt; 10
+bad -&gt; None
+None -&gt; None</pre><h3>Practice challenge</h3><p>Return a structured error reason instead of None.</p></section><section id="lab10"><small>LAB 10</small><h2>Files, pathlib and context managers</h2><div class="lesson"><h3>Understand the concept</h3><p>A file stores bytes on disk. Text mode decodes bytes using an encoding; binary mode returns bytes. pathlib represents filesystem paths. A context manager closes resources when its block exits.</p><h3>Why data engineers need it</h3><p>Read raw landing files, write curated output, and enumerate files with glob. Use r for read, w for overwrite, a for append and x for exclusive creation.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini10')">Copy code</button><pre id="mini10">from pathlib import Path
+from tempfile import TemporaryDirectory
+with TemporaryDirectory() as d:
+    p = Path(d) / "sample.txt"
+    p.write_text("hello\n", encoding="utf-8")
+    print(p.read_text(encoding="utf-8").strip())</pre><h4>Expected result</h4><pre class="output">hello</pre><aside><strong>Common mistake:</strong> w truncates existing files. Use explicit UTF-8 and avoid reading very large files into memory.</aside><h3>Apply it in a practical lab</h3></div><p>Use pathlib for portable paths and with to close files. TemporaryDirectory keeps this example from overwriting your files.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code10')">Copy code</button><pre id="code10">from pathlib import Path
+from tempfile import TemporaryDirectory
+with TemporaryDirectory() as folder:
+    p = Path(folder) / "events.txt"
+    p.write_text("A\nB\n", encoding="utf-8")
+    with p.open(encoding="utf-8") as f:
+        for line in f:
+            print(line.strip())</pre><h3>Expected output</h3><pre>A
+B</pre><h3>Practice challenge</h3><p>List all CSV files using Path.glob; avoid deleting source files.</p></section><section id="lab11"><small>LAB 11</small><h2>CSV and JSON</h2><div class="lesson"><h3>Understand the concept</h3><p>CSV represents rows separated by newlines and fields separated by delimiters, with quoting rules. JSON represents objects, arrays, strings, numbers, booleans and null. Serialization converts Python objects into a transportable format.</p><h3>Why data engineers need it</h3><p>Use csv.DictReader for named columns and json.loads for parsing API responses. JSON Lines allows streaming one object at a time.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini11')">Copy code</button><pre id="mini11">import csv, io, json
+rows = csv.DictReader(io.StringIO("id,amount\n1,25\n"))
+for row in rows:
+    row["amount"] = int(row["amount"])
+    print(json.dumps(row))</pre><h4>Expected result</h4><pre class="output">{"id": "1", "amount": 25}</pre><aside><strong>Common mistake:</strong> Do not split CSV manually on commas because quoted values may contain commas. JSON keys are strings.</aside><h3>Apply it in a practical lab</h3></div><p>CSV is tabular text; JSON supports nested objects. CSV values are strings unless converted. JSON Lines stores one JSON object per line.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code11')">Copy code</button><pre id="code11">import csv, io, json
+source = io.StringIO("id,amount\n1,25\n2,30\n")
+rows = list(csv.DictReader(source))
+for row in rows:
+    row["amount"] = int(row["amount"])
+print(json.dumps(rows))
+print(sum(r["amount"] for r in rows))</pre><h3>Expected output</h3><pre>[{"id": "1", "amount": 25}, {"id": "2", "amount": 30}]
+55</pre><h3>Practice challenge</h3><p>Convert each row to JSON Lines and read it back.</p></section><section id="lab12"><small>LAB 12</small><h2>Regex foundations</h2><div class="lesson"><h3>Understand the concept</h3><p>A regular expression is a pattern describing text. The re module scans strings for matches. A literal matches itself, a character class matches one character from a set, and quantifiers specify repetition. Raw strings keep Python from interpreting regex backslashes first.</p><h3>Why data engineers need it</h3><p>Use regex to validate file names, extract IDs and parse predictable log formats. search finds the first match anywhere, match starts at the beginning, fullmatch requires the entire string, and findall returns all nonoverlapping matches.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini12')">Copy code</button><pre id="mini12">import re
+text = "order=AB123; order=CD456"
+print(re.findall(r"[A-Z]{2}[0-9]{3}", text))
+print(bool(re.fullmatch(r"[0-9]{6}", "123456")))</pre><h4>Expected result</h4><pre class="output">['AB123', 'CD456']
+True</pre><aside><strong>Common mistake:</strong> A match object is not the matched text; use group(). Regex validates shape, not business meaning.</aside><h3>Apply it in a practical lab</h3></div><h3>Regex quick reference</h3><p>Read patterns from left to right. Quantifiers apply to the preceding token or group. Use ASCII [0-9] when Unicode digits are not allowed.</p><h4>Pattern</h4><button onclick="copyCode(this,'extra12_0')">Copy</button><pre id="extra12_0">Meaning
+[ABC] : one of A, B, C
+[^ABC] : anything except A, B, C
+[a-z] : lowercase ASCII letter
+\d : digit
+\D : non-digit
+\w : word character
+\s : whitespace
+. : any character except newline by default
+* : zero or more
++ : one or more
+? : zero or one
+{2,5} : two to five
+^ and $ : start and end anchors</pre><h4>Practice</h4><button onclick="copyCode(this,'extra12_1')">Copy</button><pre id="extra12_1">import re
+for value in ["ABC123456", "AB123456", "ABC12345X"]:
+    print(value, bool(re.fullmatch(r"[A-Z]{3}[0-9]{6}", value)))</pre><p>Use raw strings for regex patterns. \d matches digits, \w word characters, \s whitespace, . any non-newline character, ^ start, $ end, and [] a character class. fullmatch validates the whole string.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code12')">Copy code</button><pre id="code12">import re
+text = "order=123 amount=450"
+print(re.findall(r"\d+", text))
+print(bool(re.fullmatch(r"ORD-[0-9]{4}", "ORD-1234")))
+print(re.sub(r"\s+", "_", "a  b c"))</pre><h3>Expected output</h3><pre>['123', '450']
+True
+a_b_c</pre><h3>Practice challenge</h3><p>Validate an ID of exactly three uppercase letters and six ASCII digits.</p></section><section id="lab13"><small>LAB 13</small><h2>Regex groups, lookarounds and flags</h2><div class="lesson"><h3>Understand the concept</h3><p>Parentheses capture substrings; named groups use (?P&lt;name&gt;...). Noncapturing groups use (?:...). Lookarounds test surrounding text without consuming it. Alternation uses the vertical bar. Flags change matching behavior, such as IGNORECASE and MULTILINE.</p><h3>Why data engineers need it</h3><p>Extract structured columns from logs, capture dates and IDs, and use lookarounds to isolate values without including labels.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini13')">Copy code</button><pre id="mini13">import re
+m = re.search(r"job=(?P&lt;job&gt;\w+) rows=(?P&lt;rows&gt;\d+)", "job=load rows=42")
+print(m.groupdict())
+print(re.findall(r"(?&lt;=USD )\d+", "USD 25 EUR 10"))</pre><h4>Expected result</h4><pre class="output">{'job': 'load', 'rows': '42'}
+['25']</pre><aside><strong>Common mistake:</strong> Python lookbehind must have fixed width. Nested ambiguous quantifiers can cause excessive backtracking.</aside><h3>Apply it in a practical lab</h3></div><p>Named groups extract structured fields. Lookahead checks following text without consuming it; lookbehind checks preceding text and must have fixed width in Python re. Greedy quantifiers consume as much as possible; lazy quantifiers consume less.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code13')">Copy code</button><pre id="code13">import re
+line = "2026-12-13 ERROR job=load"
+p = re.compile(r"(?P&lt;date&gt;\d{4}-\d{2}-\d{2}) "
+               r"(?P&lt;level&gt;INFO|ERROR) job=(?P&lt;job&gt;\w+)")
+print(p.fullmatch(line).groupdict())
+print(re.findall(r"\d+(?=USD)", "20USD 30EUR"))
+print(re.findall(r"&lt;.*?&gt;", "&lt;a&gt;&lt;b&gt;"))
+print(re.findall(r"error", "ERROR error", re.I))</pre><h3>Expected output</h3><pre>{'date': '2026-12-13', 'level': 'ERROR', 'job': 'load'}
+['20']
+['&lt;a&gt;', '&lt;b&gt;']
+['ERROR', 'error']</pre><h3>Practice challenge</h3><p>Extract timestamps and job IDs from logs; avoid nested ambiguous quantifiers on untrusted input.</p></section><section id="lab14"><small>LAB 14</small><h2>Regex cleaning and splitting</h2><div class="lesson"><h3>Understand the concept</h3><p>Regex substitution replaces matching spans; split separates text at matching delimiters. Backreferences reuse captured text. compile creates a reusable pattern object. finditer yields match objects lazily.</p><h3>Why data engineers need it</h3><p>Normalize inconsistent delimiters, remove extra spaces and redact predictable identifiers before logging. Prefer simple string methods for literal replacements.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini14')">Copy code</button><pre id="mini14">import re
+print(re.sub(r"\s+", " ", "A   B\tC"))
+print(re.split(r"[,;]+", "a,b;c"))
+print(re.sub(r"(\d{4})-(\d{2})", r"\2/\1", "2026-12"))</pre><h4>Expected result</h4><pre class="output">A B C
+['a', 'b', 'c']
+12/2026</pre><aside><strong>Common mistake:</strong> Redaction patterns can miss unusual formats; do not rely on regex alone for protecting sensitive information.</aside><h3>Apply it in a practical lab</h3></div><p>Use sub for replacements, split for variable delimiters, finditer for match positions and backreferences for repeated patterns. Regex is not a full HTML or JSON parser.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code14')">Copy code</button><pre id="code14">import re
+print(re.split(r"[,;|]\s*", "A, B;C|D"))
+print(re.sub(r"[^0-9]", "", "+91 123-456"))
+print(re.findall(r"\b(\w+)\s+\1\b", "go go now"))
+for m in re.finditer(r"\d+", "a12b34"):
+    print(m.group(), m.span())</pre><h3>Expected output</h3><pre>['A', 'B', 'C', 'D']
+91123456
+['go']
+12 (1, 3)
+34 (4, 6)</pre><h3>Practice challenge</h3><p>Mask email addresses in logs; test edge cases and never log raw secrets.</p></section><section id="lab15"><small>LAB 15</small><h2>Dates, time zones and timestamps</h2><div class="lesson"><h3>Understand the concept</h3><p>A date represents a calendar day; datetime represents a date and time. A timezone-aware datetime includes offset information. timedelta represents duration. ISO 8601 is a portable timestamp representation.</p><h3>Why data engineers need it</h3><p>Use UTC for event storage, convert to business timezone for reporting, and define extraction intervals as start inclusive and end exclusive.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini15')">Copy code</button><pre id="mini15">from datetime import datetime, timezone, timedelta
+start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+print(start.isoformat())
+print((start + timedelta(days=1)).isoformat())</pre><h4>Expected result</h4><pre class="output">2026-01-01T00:00:00+00:00
+2026-01-02T00:00:00+00:00</pre><aside><strong>Common mistake:</strong> Naive datetimes can be ambiguous. Never compare naive and aware timestamps without a defined conversion policy.</aside><h3>Apply it in a practical lab</h3></div><p>Use timezone-aware timestamps for events. Store UTC and convert for presentation. Parsing a date validates actual calendar dates, unlike a regex.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code15')">Copy code</button><pre id="code15">from datetime import datetime, timezone, timedelta
+from zoneinfo import ZoneInfo
+utc = datetime(2026, 1, 1, 0, 0, tzinfo=timezone.utc)
+# On Windows install tzdata if zone data is missing.
+print(utc.astimezone(ZoneInfo("Asia/Kolkata")).isoformat())
+print((utc + timedelta(days=1)).date())</pre><h3>Expected output</h3><pre>2026-01-01T05:30:00+05:30
+2026-01-02</pre><h3>Practice challenge</h3><p>Calculate a daily UTC extraction window with an exclusive end.</p></section><section id="lab16"><small>LAB 16</small><h2>Iterators, generators and itertools</h2><div class="lesson"><h3>Understand the concept</h3><p>An iterable can produce an iterator. An iterator returns one item at a time via next and raises StopIteration when exhausted. A generator function uses yield to suspend execution and resume later.</p><h3>Why data engineers need it</h3><p>Stream millions of rows in batches without storing all of them. itertools provides composable lazy operations such as chain and islice.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini16')">Copy code</button><pre id="mini16">def batches():
+    for i in range(3):
+        yield i * 10
+g = batches()
+print(next(g))
+print(list(g))</pre><h4>Expected result</h4><pre class="output">0
+[10, 20]</pre><aside><strong>Common mistake:</strong> A consumed generator cannot be restarted; create a new one. Converting it to a list defeats bounded-memory processing.</aside><h3>Apply it in a practical lab</h3></div><p>Generators yield lazily instead of materializing all records. An iterator is consumed once. Use islice to limit consumption.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code16')">Copy code</button><pre id="code16">from itertools import islice
+
+def batches(n, size):
+    for start in range(0, n, size):
+        yield range(start, min(start + size, n))
+for batch in islice(batches(10, 3), 2):
+    print(list(batch))</pre><h3>Expected output</h3><pre>[0, 1, 2]
+[3, 4, 5]</pre><h3>Practice challenge</h3><p>Read a large CSV in bounded batches without loading the whole file.</p></section><section id="lab17"><small>LAB 17</small><h2>Decorators and closures</h2><div class="lesson"><h3>Understand the concept</h3><p>Functions are objects and can be passed to other functions. A closure retains access to variables in an enclosing function. A decorator takes a function and returns a replacement, often a wrapper.</p><h3>Why data engineers need it</h3><p>Add common logging, timing or retry behavior without duplicating code in every transformation. functools.wraps preserves the wrapped function's metadata.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini17')">Copy code</button><pre id="mini17">from functools import wraps
+def trace(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        print("Running", fn.__name__)
+        return fn(*args, **kwargs)
+    return wrapper
+@trace
+def load():
+    return 3
+print(load())</pre><h4>Expected result</h4><pre class="output">Running load
+3</pre><aside><strong>Common mistake:</strong> A decorator runs when the function is defined; its wrapper runs when called. Return the original result from the wrapper.</aside><h3>Apply it in a practical lab</h3></div><p>Decorators wrap functions to add behavior such as timing or logging. functools.wraps preserves function metadata. Closures retain variables from enclosing scopes.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code17')">Copy code</button><pre id="code17">from functools import wraps
+
+def audit(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        print("Running", fn.__name__)
+        return fn(*args, **kwargs)
+    return wrapper
+
+@audit
+def load(n):
+    return n * 2
+print(load(3))</pre><h3>Expected output</h3><pre>Running load
+6</pre><h3>Practice challenge</h3><p>Create a timing decorator using time.perf_counter.</p></section><section id="lab18"><small>LAB 18</small><h2>OOP, dataclasses and typing</h2><div class="lesson"><h3>Understand the concept</h3><p>A class defines a type with attributes and methods. An instance is an object of that type. self refers to the instance; __init__ initializes it. Inheritance reuses behavior; composition combines objects. Dataclasses generate common methods.</p><h3>Why data engineers need it</h3><p>Represent pipeline configuration, database clients and interchangeable sinks. Type annotations document expected inputs and enable tools such as mypy.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini18')">Copy code</button><pre id="mini18">from dataclasses import dataclass
+@dataclass
+class Sale:
+    id: int
+    amount: float
+s = Sale(1, 25.0)
+print(s.amount)</pre><h4>Expected result</h4><pre class="output">25.0</pre><aside><strong>Common mistake:</strong> Type hints do not validate incoming data at runtime. Avoid inheritance when a simple function or composition is sufficient.</aside><h3>Apply it in a practical lab</h3></div><p>Use classes to encapsulate state and behavior. Dataclasses reduce boilerplate. Type hints support static analysis but do not enforce runtime validation.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code18')">Copy code</button><pre id="code18">from dataclasses import dataclass
+from typing import Protocol
+
+@dataclass(frozen=True)
+class Event:
+    id: str
+    amount: int
+
+class Sink(Protocol):
+    def write(self, event: Event) -&gt; None: ...
+
+class ConsoleSink:
+    def write(self, event: Event) -&gt; None:
+        print(event.id, event.amount)
+ConsoleSink().write(Event("A", 25))</pre><h3>Expected output</h3><pre>A 25</pre><h3>Practice challenge</h3><p>Implement a CSV sink with the same interface.</p></section><section id="lab19"><small>LAB 19</small><h2>Modules, packages and configuration</h2><div class="lesson"><h3>Understand the concept</h3><p>A module is a Python file containing definitions. A package groups modules under a namespace. import loads a module and exposes its names. __name__ is '__main__' when a module runs as the entry point.</p><h3>Why data engineers need it</h3><p>Organize pipelines into extract.py, transform.py and load.py. Store configuration separately and use environment variables for secrets.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini19')">Copy code</button><pre id="mini19">import os
+from pathlib import Path
+print(os.getenv("UDAI_DEMO_MODE", "local"))
+print(Path("data") / "sales.csv")</pre><h4>Expected result</h4><pre class="output">local (unless overridden)
+data/sales.csv (separator varies by OS)</pre><aside><strong>Common mistake:</strong> Avoid naming your script json.py or pandas.py because it can shadow installed modules. Never commit .env secrets.</aside><h3>Apply it in a practical lab</h3></div><p>Separate extraction, transformation and loading into modules. Use python -m package.module for package execution. Keep secrets in environment variables, not source control.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code19')">Copy code</button><pre id="code19">import os
+from pathlib import Path
+batch_size = int(os.getenv("BATCH_SIZE", "1000"))
+print(batch_size)
+print(Path("data") / "input.csv")
+# Example package: pipeline/__init__.py, pipeline/main.py
+# Run: python -m pipeline.main</pre><h3>Expected output</h3><pre>1000 (unless BATCH_SIZE is set)
+data/input.csv (Windows uses backslashes)</pre><h3>Practice challenge</h3><p>Create a package with separate extract.py and transform.py modules.</p></section><section id="lab20"><small>LAB 20</small><h2>Logging and observability</h2><div class="lesson"><h3>Understand the concept</h3><p>Logging records operational events with severity levels DEBUG, INFO, WARNING, ERROR and CRITICAL. Observability combines logs, metrics and traces to explain system behavior.</p><h3>Why data engineers need it</h3><p>Log batch identifiers, row counts, elapsed time and error categories. Monitor freshness and rejection rates to detect broken pipelines.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini20')">Copy code</button><pre id="mini20">import logging
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+logging.info("batch=%s rows=%d", "B01", 25)</pre><h4>Expected result</h4><pre class="output">INFO batch=B01 rows=25</pre><aside><strong>Common mistake:</strong> Do not log passwords, tokens or personal data. A successful log message does not prove data correctness.</aside><h3>Apply it in a practical lab</h3></div><p>Use structured logs with job IDs and counts. Track duration, input/output/rejected rows and freshness. Avoid logging credentials or sensitive records.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code20')">Copy code</button><pre id="code20">import logging
+logging.basicConfig(level=logging.INFO,
+                    format="%(levelname)s %(message)s")
+logging.info("job=%s rows=%d rejected=%d", "load", 100, 2)</pre><h3>Expected output</h3><pre>INFO job=load rows=100 rejected=2</pre><h3>Practice challenge</h3><p>Add an error log with exception context using logging.exception.</p></section><section id="lab21"><small>LAB 21</small><h2>Testing with unittest and assertions</h2><div class="lesson"><h3>Understand the concept</h3><p>A unit test checks one small behavior with known inputs and expected outputs. Integration tests verify components together. Regression tests protect against previously fixed bugs.</p><h3>Why data engineers need it</h3><p>Test null handling, duplicates, invalid schemas and boundary dates before deploying transformations. Use fixtures to create predictable inputs.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini21')">Copy code</button><pre id="mini21">import unittest
+class TestAmount(unittest.TestCase):
+    def test_total(self):
+        self.assertEqual(sum([10, 20]), 30)
+unittest.main(argv=["demo"], exit=False)</pre><h4>Expected result</h4><pre class="output">Ran 1 test ... OK</pre><aside><strong>Common mistake:</strong> Do not rely on assert for production validation; optimized Python can remove assertions.</aside><h3>Apply it in a practical lab</h3></div><p>Unit tests check deterministic transformations. Integration tests check real interfaces. Assertions are useful in tests but not for production input validation.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code21')">Copy code</button><pre id="code21">import unittest
+
+def clean(value):
+    return value.strip().upper()
+
+class TestClean(unittest.TestCase):
+    def test_spaces(self):
+        self.assertEqual(clean(" a "), "A")
+    def test_empty(self):
+        self.assertEqual(clean(""), "")
+
+if __name__ == "__main__":
+    unittest.main()</pre><h3>Expected output</h3><pre>Ran 2 tests ... OK (timing varies)</pre><h3>Practice challenge</h3><p>Add tests for None and Unicode; define the expected contract first.</p></section><section id="lab22"><small>LAB 22</small><h2>SQL with SQLite and transactions</h2><div class="lesson"><h3>Understand the concept</h3><p>A relational database stores tables with rows and columns. SQL describes operations on those tables. A connection opens a session; a cursor executes statements. A transaction groups writes into an atomic unit.</p><h3>Why data engineers need it</h3><p>Use parameter binding for values, commit successful batches and roll back failures. Primary keys support deduplication and upserts.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini22')">Copy code</button><pre id="mini22">import sqlite3
+with sqlite3.connect(":memory:") as db:
+    db.execute("CREATE TABLE sales(id INT, amount INT)")
+    db.execute("INSERT INTO sales VALUES (?, ?)", (1, 25))
+    print(db.execute("SELECT SUM(amount) FROM sales").fetchone()[0])</pre><h4>Expected result</h4><pre class="output">25</pre><aside><strong>Common mistake:</strong> Never interpolate untrusted values into SQL strings. Parameter placeholders vary by database driver.</aside><h3>Apply it in a practical lab</h3></div><p>Use parameterized SQL to prevent injection. Transactions make related writes atomic. SQLite is built into Python and useful for local practice.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code22')">Copy code</button><pre id="code22">import sqlite3
+from contextlib import closing
+with closing(sqlite3.connect(":memory:")) as db:
+    with db:
+        db.execute("CREATE TABLE sales(id TEXT PRIMARY KEY, amount INT)")
+        db.executemany("INSERT INTO sales VALUES (?, ?)",
+                       [("A", 10), ("B", 20)])
+    print(db.execute("SELECT SUM(amount) FROM sales").fetchone()[0])
+    print(db.execute("SELECT amount FROM sales WHERE id=?", ("A",)).fetchone())</pre><h3>Expected output</h3><pre>30
+(10,)</pre><h3>Practice challenge</h3><p>Implement an upsert using ON CONFLICT and verify repeated runs.</p></section><section id="lab23"><small>LAB 23</small><h2>REST APIs, pagination and retries</h2><div class="lesson"><h3>Understand the concept</h3><p>An API is a contract for communicating with a service. HTTP GET retrieves data; POST commonly submits data. Status codes indicate outcomes. Pagination divides large responses into pages.</p><h3>Why data engineers need it</h3><p>Extract API records with explicit timeouts, authentication, rate-limit handling and bounded retries. Follow the service's pagination token until exhausted.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini23')">Copy code</button><pre id="mini23"># Offline simulation of paginated API responses
+pages = [{"items": [1, 2]}, {"items": [3]}]
+for page in pages:
+    for item in page["items"]:
+        print(item)</pre><h4>Expected result</h4><pre class="output">1
+2
+3</pre><aside><strong>Common mistake:</strong> Do not retry every failure or assume POST is safe to repeat. Never expose API keys in logs.</aside><h3>Apply it in a practical lab</h3></div><p>Install requests. Set timeouts, validate status codes, paginate using the API contract, and retry only transient failures for safe/idempotent requests. This example uses a public test endpoint; internet is required.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code23')">Copy code</button><pre id="code23">import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+with requests.Session() as session:
+    retry = Retry(total=3, backoff_factor=0.5,
+                  status_forcelist=[429, 500, 502, 503, 504],
+                  allowed_methods=["GET"])
+    session.mount("https://", HTTPAdapter(max_retries=retry))
+    r = session.get("https://jsonplaceholder.typicode.com/posts/1",
+                    timeout=(3, 10))
+    r.raise_for_status()
+    print(r.json()["id"])</pre><h3>Expected output</h3><pre>1 (if the endpoint is available)</pre><h3>Practice challenge</h3><p>Implement pagination for an API that documents next-page tokens.</p></section><section id="lab24"><small>LAB 24</small><h2>NumPy arrays and vectorization</h2><div class="lesson"><p><strong>Terminal prerequisite:</strong> <code>python -m pip install numpy</code></p><h3>Understand the concept</h3><p>NumPy arrays store homogeneous typed data in efficient memory layouts. shape describes dimensions, dtype describes element type, and vectorization performs operations on arrays. Broadcasting combines compatible shapes.</p><h3>Why data engineers need it</h3><p>Use NumPy for numerical calculations and Pandas internals. Vectorized arithmetic can reduce Python loop overhead.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini24')">Copy code</button><pre id="mini24">import numpy as np
+a = np.array([10, 20, 30])
+print(a * 2)
+print(a.mean())</pre><h4>Expected result</h4><pre class="output">[20 40 60]
+20.0</pre><aside><strong>Common mistake:</strong> Array multiplication is elementwise; matrix multiplication uses @. Integer arrays can overflow fixed-width types.</aside><h3>Apply it in a practical lab</h3></div><p>Install numpy. Arrays have a dtype and shape. Vectorized operations avoid many Python-level loops. Broadcasting aligns compatible dimensions.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code24')">Copy code</button><pre id="code24">import numpy as np
+x = np.array([10, 20, 30])
+print(x * 2)
+print(x[x &gt; 15])
+print(np.array([[1, 2], [3, 4]]).sum(axis=0))</pre><h3>Expected output</h3><pre>[20 40 60]
+[20 30]
+[4 6]</pre><h3>Practice challenge</h3><p>Compare a vectorized calculation with a Python loop.</p></section><section id="lab25"><small>LAB 25</small><h2>Pandas cleaning and nullable types</h2><div class="lesson"><p><strong>Terminal prerequisite:</strong> <code>python -m pip install pandas</code></p><h3>Understand the concept</h3><p>A Pandas Series is a labeled one-dimensional array; a DataFrame is a labeled table. Missing values can be represented by NaN, None or pd.NA depending on dtype. Vectorized methods transform entire columns.</p><h3>Why data engineers need it</h3><p>Read CSV, standardize columns, convert types, identify invalid records and remove duplicates using business keys.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini25')">Copy code</button><pre id="mini25">import pandas as pd
+df = pd.DataFrame({"amount": ["10", "bad", "20"]})
+df["amount"] = pd.to_numeric(df["amount"], errors="coerce")
+print(df["amount"].isna().sum())
+print(df["amount"].sum())</pre><h4>Expected result</h4><pre class="output">1
+30.0</pre><aside><strong>Common mistake:</strong> Do not blindly fill missing values with zero. Pandas is primarily in-memory, so large datasets may require chunking or Spark.</aside><h3>Apply it in a practical lab</h3></div><p>Install pandas. Use explicit conversion, nullable dtypes and missing-value checks. Avoid treating missing amounts as zero unless business rules allow it.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code25')">Copy code</button><pre id="code25">import pandas as pd
+df = pd.DataFrame({"id": ["A", "B", "A"],
+                   "amount": ["10", "bad", "10"]})
+df["amount"] = pd.to_numeric(df["amount"], errors="coerce").astype("Int64")
+print(df.drop_duplicates().to_string(index=False))
+print(df["amount"].isna().sum())</pre><h3>Expected output</h3><pre>id  amount
+ A      10
+ B    &lt;NA&gt;
+1</pre><h3>Practice challenge</h3><p>Separate invalid rows before deduplication and preserve rejection reasons.</p></section><section id="lab26"><small>LAB 26</small><h2>Pandas joins, groupby and windows</h2><div class="lesson"><p><strong>Terminal prerequisite:</strong> <code>python -m pip install pandas</code></p><h3>Understand the concept</h3><p>A join combines tables using matching keys. Inner joins retain matches; left joins retain all left rows. groupby splits data into groups, applies operations and combines results. Window operations calculate values across related rows without collapsing them.</p><h3>Why data engineers need it</h3><p>Join facts to dimensions, aggregate revenue by region and calculate rolling trends. Validate expected join cardinality.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini26')">Copy code</button><pre id="mini26">import pandas as pd
+df = pd.DataFrame({"region": ["A", "A", "B"], "sales": [10, 20, 5]})
+print(df.groupby("region")["sales"].sum().to_dict())</pre><h4>Expected result</h4><pre class="output">{'A': 30, 'B': 5}</pre><aside><strong>Common mistake:</strong> Duplicate keys can multiply rows. Pandas can match null join keys to each other, unlike typical SQL equality joins.</aside><h3>Apply it in a practical lab</h3></div><p>Use merge validation to detect unintended many-to-many joins. groupby aggregates; transform returns aligned values. sort before rolling operations.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code26')">Copy code</button><pre id="code26">import pandas as pd
+sales = pd.DataFrame({"id": [1, 1, 2], "amount": [10, 20, 5]})
+customers = pd.DataFrame({"id": [1, 2], "region": ["A", "B"]})
+x = sales.merge(customers, on="id", validate="many_to_one")
+print(x.groupby("region")["amount"].sum().to_dict())
+x["running"] = x.groupby("id")["amount"].cumsum()
+print(x["running"].tolist())</pre><h3>Expected output</h3><pre>{'A': 30, 'B': 5}
+[10, 30, 5]</pre><h3>Practice challenge</h3><p>Add a left join and inspect unmatched keys with indicator=True.</p></section><section id="lab27"><small>LAB 27</small><h2>Parquet, Arrow and DuckDB</h2><div class="lesson"><p><strong>Terminal prerequisite:</strong> <code>python -m pip install duckdb pyarrow</code></p><h3>Understand the concept</h3><p>Parquet is a column-oriented file format optimized for analytical reads. Arrow is a columnar in-memory representation. DuckDB is an embedded analytical SQL engine.</p><h3>Why data engineers need it</h3><p>Store curated data as compressed Parquet, read only necessary columns and query files locally with SQL. Partitioning organizes files by common filters such as date.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini27')">Copy code</button><pre id="mini27">import duckdb
+print(duckdb.sql("SELECT SUM(x) FROM (VALUES (10), (20)) t(x)").fetchone()[0])</pre><h4>Expected result</h4><pre class="output">30</pre><aside><strong>Common mistake:</strong> Too many small files increase overhead. Parquet is not a transactional database by itself.</aside><h3>Apply it in a practical lab</h3></div><p>Install pyarrow and duckdb. Parquet is columnar and supports compression and column pruning. Arrow provides an in-memory columnar representation. DuckDB can query local Parquet directly.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code27')">Copy code</button><pre id="code27">import pandas as pd
+import duckdb
+from pathlib import Path
+from tempfile import TemporaryDirectory
+with TemporaryDirectory() as folder:
+    p = Path(folder) / "sales.parquet"
+    pd.DataFrame({"amount": [10, 20]}).to_parquet(p, index=False)
+    with duckdb.connect() as con:
+        print(con.execute("SELECT sum(amount) FROM read_parquet(?)", [str(p)]).fetchone())</pre><h3>Expected output</h3><pre>(30,)</pre><h3>Practice challenge</h3><p>Write partitioned Parquet by date and compare selected-column reads.</p></section><section id="lab28"><small>LAB 28</small><h2>Concurrency: threads, processes and async</h2><div class="lesson"><h3>Understand the concept</h3><p>Concurrency lets tasks make overlapping progress. Threads share process memory; processes have separate memory; asyncio uses cooperative tasks that yield at await. Parallelism means actual simultaneous execution.</p><h3>Why data engineers need it</h3><p>Use threads or async for network I/O and processes for CPU-heavy Python code when appropriate. Limit workers to avoid overwhelming APIs.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini28')">Copy code</button><pre id="mini28">from concurrent.futures import ThreadPoolExecutor
+with ThreadPoolExecutor(max_workers=2) as pool:
+    print(list(pool.map(abs, [-1, -2, 3])))</pre><h4>Expected result</h4><pre class="output">[1, 2, 3]</pre><aside><strong>Common mistake:</strong> Async does not make blocking functions nonblocking. Shared mutable state needs synchronization. Process startup and serialization have costs.</aside><h3>Apply it in a practical lab</h3></div><p>Threads help blocking I/O; processes can parallelize CPU-bound Python work; asyncio coordinates cooperative asynchronous I/O. Bound concurrency to protect downstream systems.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code28')">Copy code</button><pre id="code28">from concurrent.futures import ThreadPoolExecutor
+import asyncio
+
+def square(n):
+    return n * n
+with ThreadPoolExecutor(max_workers=2) as pool:
+    print(list(pool.map(square, [1, 2, 3])))
+
+async def main():
+    async def work(n):
+        await asyncio.sleep(0.01)
+        return n * 2
+    print(await asyncio.gather(work(1), work(2)))
+asyncio.run(main())</pre><h3>Expected output</h3><pre>[1, 4, 9]
+[2, 4]</pre><h3>Practice challenge</h3><p>Try ProcessPoolExecutor with a top-level function and a main guard in a separate script.</p></section><section id="lab29"><small>LAB 29</small><h2>Performance, memory and profiling</h2><div class="lesson"><h3>Understand the concept</h3><p>Performance involves runtime, memory and I/O. Profiling identifies expensive functions; benchmarking measures a workload under controlled conditions. Big-O describes growth with input size.</p><h3>Why data engineers need it</h3><p>Prefer streaming reads, vectorized operations, appropriate indexes and hash lookups. Measure before and after changes.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini29')">Copy code</button><pre id="mini29">import time
+start = time.perf_counter()
+print(sum(range(1000)))
+print(time.perf_counter() &gt;= start)</pre><h4>Expected result</h4><pre class="output">499500
+True</pre><aside><strong>Common mistake:</strong> Do not infer performance from a single tiny benchmark. Python memory profiling may omit native library allocations.</aside><h3>Apply it in a practical lab</h3></div><p>Measure before optimizing. Use cProfile for call costs, tracemalloc for Python allocations, generators for bounded memory and sets for membership checks.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code29')">Copy code</button><pre id="code29">import timeit
+import tracemalloc
+tracemalloc.start()
+print(sum(i for i in range(1000)))
+print("Peak bytes:", tracemalloc.get_traced_memory()[1])
+tracemalloc.stop()
+print(timeit.timeit("999 in s", setup="s=set(range(1000))", number=1000))</pre><h3>Expected output</h3><pre>499500
+Peak bytes: varies
+Timing: varies</pre><h3>Practice challenge</h3><p>Compare list versus set membership and explain the memory tradeoff.</p></section><section id="lab30"><small>LAB 30</small><h2>PySpark: distributed data processing</h2><div class="lesson"><h3>Understand the concept</h3><p>Spark distributes data processing across partitions. The driver plans work; executors run tasks. DataFrame transformations are lazy, and actions trigger execution. Shuffles redistribute data across partitions.</p><h3>Why data engineers need it</h3><p>Use Spark for large-scale joins, aggregations and transformations. Prefer built-in SQL functions, inspect execution plans and manage partition sizes.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini30')">Copy code</button><pre id="mini30">from pyspark.sql import SparkSession
+spark = SparkSession.builder.master("local[2]").appName("UDAI").getOrCreate()
+spark.range(3).show()
+spark.stop()</pre><h4>Expected result</h4><pre class="output">A table with id values 0, 1, 2</pre><aside><strong>Common mistake:</strong> collect brings data to the driver and can exhaust memory. Python UDFs may reduce optimization opportunities.</aside><h3>Apply it in a practical lab</h3></div><p>Install pyspark in a separate environment and a compatible Java runtime. Spark transformations are lazy; actions trigger execution. Prefer built-in functions over Python UDFs.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code30')">Copy code</button><pre id="code30">from pyspark.sql import SparkSession, functions as F
+spark = SparkSession.builder.master("local[2]").appName("UDAI").getOrCreate()
+try:
+    df = spark.createDataFrame([("A", 10), ("A", 20), ("B", 5)], ["region", "amount"])
+    df.groupBy("region").agg(F.sum("amount").alias("total")).orderBy("region").show()
+finally:
+    spark.stop()</pre><h3>Expected output</h3><pre>region | total
+A      | 30
+B      | 5</pre><h3>Practice challenge</h3><p>Inspect explain(), try a broadcast join for a small dimension, and avoid collect on large data.</p></section><section id="lab31"><small>LAB 31</small><h2>Cloud integration: GCP BigQuery</h2><div class="lesson"><h3>Understand the concept</h3><p>BigQuery is a managed analytical warehouse. A Python client submits SQL jobs and retrieves results. Application Default Credentials allow libraries to locate authorized credentials.</p><h3>Why data engineers need it</h3><p>Push large transformations into SQL rather than downloading entire tables. Use partition filters, parameters and dry runs to manage costs.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini31')">Copy code</button><pre id="mini31"># Local demonstration of parameter values
+project = "your-project-id"
+query = "SELECT @region AS region"
+print(query)</pre><h4>Expected result</h4><pre class="output">SELECT @region AS region</pre><aside><strong>Common mistake:</strong> Do not embed service account keys. A dry run estimates bytes, not every possible charge.</aside><h3>Apply it in a practical lab</h3></div><p>Install google-cloud-bigquery. Authenticate using Application Default Credentials (gcloud auth application-default login for local development). Set GOOGLE_CLOUD_PROJECT. Query jobs may incur charges; this constant-only query is a minimal example.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code31')">Copy code</button><pre id="code31">import os
+from google.cloud import bigquery
+client = bigquery.Client(project=os.environ["GOOGLE_CLOUD_PROJECT"])
+config = bigquery.QueryJobConfig(maximum_bytes_billed=10_000_000)
+for row in client.query("SELECT 1 AS value", job_config=config).result():
+    print(row.value)</pre><h3>Expected output</h3><pre>1 (requires configured credentials and project)</pre><h3>Practice challenge</h3><p>Use query parameters for filters; inspect dry-run bytes before scanning tables.</p></section><section id="lab32"><small>LAB 32</small><h2>Airflow orchestration</h2><div class="lesson"><h3>Understand the concept</h3><p>Airflow orchestrates workflows as directed acyclic graphs (DAGs). Tasks have dependencies; the scheduler decides when eligible tasks run; executors run tasks. Retries handle selected transient failures.</p><h3>Why data engineers need it</h3><p>Schedule ingestion, validation, transformation and loading. Pass small metadata through XCom and keep large data in external storage.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini32')">Copy code</button><pre id="mini32"># Dependency concept without installing Airflow
+steps = ["extract", "validate", "load"]
+print(" -&gt; ".join(steps))</pre><h4>Expected result</h4><pre class="output">extract -&gt; validate -&gt; load</pre><aside><strong>Common mistake:</strong> Airflow is not itself a distributed data processing engine. Tasks should be idempotent and avoid expensive work during DAG parsing.</aside><h3>Apply it in a practical lab</h3></div><p>Use a separate Airflow environment or Docker. This example targets Airflow 3 public SDK. A DAG coordinates tasks, not large data payloads. Save in the configured dags folder; schedule=None means manual trigger.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code32')">Copy code</button><pre id="code32">from airflow.sdk import dag, task
+from datetime import datetime, timezone
+
+@dag(schedule=None, start_date=datetime(2026, 1, 1, tzinfo=timezone.utc), catchup=False)
+def udai_pipeline():
+    @task
+    def extract():
+        return [10, 20]
+    @task
+    def transform(values):
+        print(sum(values))
+    transform(extract())
+udai_pipeline()</pre><h3>Expected output</h3><pre>On manual DAG run: transform task logs 30.</pre><h3>Practice challenge</h3><p>Add retries and a load task; pass storage references instead of large datasets.</p></section><section id="lab33"><small>LAB 33</small><h2>Capstone: idempotent ETL pipeline</h2><div class="lesson"><h3>Understand the concept</h3><p>ETL means extract, transform and load. Extract reads source records; transform validates and standardizes them; load writes to a destination. Idempotency means repeating a batch has the same intended final effect.</p><h3>Why data engineers need it</h3><p>Use stable business keys, rejection records and transactions. Separate raw inputs from curated outputs and capture counts for reconciliation.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini33')">Copy code</button><pre id="mini33">raw = [{"id": 1, "amount": "25"}]
+clean = [{"id": r["id"], "amount": int(r["amount"])} for r in raw]
+print(clean)</pre><h4>Expected result</h4><pre class="output">[{'id': 1, 'amount': 25}]</pre><aside><strong>Common mistake:</strong> Appending every retry can duplicate records. Do not advance progress until durable writes succeed.</aside><h3>Apply it in a practical lab</h3></div><p>This complete local project extracts sample CSV, validates records, quarantines rejects, and upserts valid rows into SQLite. Re-running the same batch does not duplicate IDs. Use a temporary directory for safe practice.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code33')">Copy code</button><pre id="code33">import csv, io, sqlite3, json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from contextlib import closing
+raw = "id,amount\nA,10\nB,bad\nC,20\nA,15\n"
+
+def transform(source):
+    good, bad = [], []
+    for row in csv.DictReader(io.StringIO(source)):
+        try:
+            amount = int(row["amount"])
+            if not row["id"] or amount &lt; 0:
+                raise ValueError("invalid id or amount")
+            good.append((row["id"], amount))
+        except (ValueError, TypeError) as exc:
+            bad.append({**row, "reason": str(exc)})
+    return good, bad
+
+with TemporaryDirectory() as folder:
+    good, bad = transform(raw)
+    with closing(sqlite3.connect(Path(folder)/"sales.db")) as db:
+        with db:
+            db.execute("CREATE TABLE sales(id TEXT PRIMARY KEY, amount INT)")
+            for _ in range(2):
+                db.executemany("INSERT INTO sales VALUES (?, ?) "
+                    "ON CONFLICT(id) DO UPDATE SET amount=excluded.amount", good)
+        print(db.execute("SELECT * FROM sales ORDER BY id").fetchall())
+    (Path(folder)/"rejects.json").write_text(json.dumps(bad), encoding="utf-8")
+    print("Rejected:", len(bad))</pre><h3>Expected output</h3><pre>[('A', 15), ('C', 20)]
+Rejected: 1</pre><h3>Practice challenge</h3><p>Extend with a batch ID, watermark, schema checks, atomic publishing, and tests. In production persist the database and quarantine outside temporary storage.</p></section><section id="lab34"><small>LAB 34</small><h2>Advanced Python: collections and functional tools</h2><div class="lesson"><h3>Understand the concept</h3><p>The collections module offers specialized containers. Counter counts hashable items, defaultdict supplies missing values, and deque supports efficient append and pop at either end. functools provides higher-order utilities.</p><h3>Why data engineers need it</h3><p>Count error types, group events and maintain a fixed-size recent-event buffer without writing repetitive code.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini34')">Copy code</button><pre id="mini34">from collections import Counter, deque
+print(dict(Counter(["OK", "ERR", "OK"])))
+q = deque([1, 2], maxlen=2)
+q.append(3)
+print(list(q))</pre><h4>Expected result</h4><pre class="output">{'OK': 2, 'ERR': 1}
+[2, 3]</pre><aside><strong>Common mistake:</strong> defaultdict indexing creates missing entries; get does not. A bounded deque discards old entries automatically.</aside><h3>Apply it in a practical lab</h3></div><p>Counter counts occurrences; defaultdict groups records; deque supports efficient operations at both ends. functools.partial binds arguments.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code34')">Copy code</button><pre id="code34">from collections import Counter, defaultdict, deque
+from functools import partial
+print(Counter(["A", "B", "A"]).most_common())
+groups = defaultdict(list)
+for key, value in [("A", 10), ("A", 20)]:
+    groups[key].append(value)
+print(dict(groups))
+print(partial(pow, 2)(3))</pre><h3>Expected output</h3><pre>[('A', 2), ('B', 1)]
+{'A': [10, 20]}
+8</pre><h3>Practice challenge</h3><p>Implement a rolling buffer with deque(maxlen=3).</p></section><section id="lab35"><small>LAB 35</small><h2>Schema validation and data contracts</h2><div class="lesson"><p><strong>Terminal prerequisite:</strong> <code>python -m pip install pydantic</code></p><h3>Understand the concept</h3><p>A schema describes expected fields, types and constraints. A data contract also defines semantic rules, ownership and compatibility expectations. Validation checks actual input against those expectations.</p><h3>Why data engineers need it</h3><p>Reject malformed records at ingestion boundaries and report meaningful errors. Track schema versions and agree on compatible changes.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini35')">Copy code</button><pre id="mini35">from pydantic import BaseModel, Field
+class Sale(BaseModel):
+    id: int
+    amount: float = Field(ge=0)
+print(Sale(id=1, amount=25).model_dump())</pre><h4>Expected result</h4><pre class="output">{'id': 1, 'amount': 25.0}</pre><aside><strong>Common mistake:</strong> A valid type does not imply valid business meaning. An integer amount may still violate a nonnegative rule.</aside><h3>Apply it in a practical lab</h3></div><p>Install pydantic. Validate data at system boundaries. Strict validation rejects unintended coercion. Schema evolution requires compatibility checks.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code35')">Copy code</button><pre id="code35">from pydantic import BaseModel, Field, ValidationError
+class Sale(BaseModel):
+    id: str
+    amount: int = Field(ge=0, strict=True)
+print(Sale(id="A", amount=10).model_dump())
+try:
+    Sale(id="B", amount=-1)
+except ValidationError as exc:
+    print(exc.errors()[0]["type"])</pre><h3>Expected output</h3><pre>{'id': 'A', 'amount': 10}
+greater_than_equal</pre><h3>Practice challenge</h3><p>Add an event timestamp and reject unknown fields.</p></section><section id="lab36"><small>LAB 36</small><h2>Incremental loads, CDC and watermarks</h2><div class="lesson"><h3>Understand the concept</h3><p>Incremental loading processes only changes since previous progress. A watermark records that progress; CDC captures change events including deletes. A stable tie-breaker distinguishes equal timestamps.</p><h3>Why data engineers need it</h3><p>Persist progress after successful loading, use overlap windows for late events, and deduplicate by stable event identifiers.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini36')">Copy code</button><pre id="mini36">events = [(10, 1), (10, 2), (11, 1)]
+watermark = (10, 1)
+print([e for e in events if e &gt; watermark])</pre><h4>Expected result</h4><pre class="output">[(10, 2), (11, 1)]</pre><aside><strong>Common mistake:</strong> Using only a timestamp can skip rows with equal timestamps. Deletes need explicit handling.</aside><h3>Apply it in a practical lab</h3></div><p>A watermark records successfully processed progress. Use a stable tie-breaker for equal timestamps. CDC captures inserts, updates and deletes. Commit the watermark only after durable loading.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code36')">Copy code</button><pre id="code36">events = [(10, "A"), (10, "B"), (11, "C")]
+watermark = (10, "A")
+new = sorted(e for e in events if e &gt; watermark)
+print(new)
+# Only after successful durable load:
+print(max(new, default=watermark))</pre><h3>Expected output</h3><pre>[(10, 'B'), (11, 'C')]
+(11, 'C')</pre><h3>Practice challenge</h3><p>Design a late-arrival overlap window with deduplication by event ID.</p></section><section id="lab37"><small>LAB 37</small><h2>Compression, hashing and atomic publishing</h2><div class="lesson"><h3>Understand the concept</h3><p>Compression reduces storage and transfer size. A hash is a fixed-size fingerprint of bytes. Atomic replacement publishes a completed file in one filesystem operation.</p><h3>Why data engineers need it</h3><p>Compress raw logs, verify file integrity with SHA-256 and write temporary files before publishing final paths.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini37')">Copy code</button><pre id="mini37">import gzip, hashlib
+data = b"sales"
+compressed = gzip.compress(data)
+print(gzip.decompress(compressed) == data)
+print(len(hashlib.sha256(data).hexdigest()))</pre><h4>Expected result</h4><pre class="output">True
+64</pre><aside><strong>Common mistake:</strong> A checksum is not encryption or authentication. Atomic replacement does not automatically guarantee crash durability.</aside><h3>Apply it in a practical lab</h3></div><p>gzip compresses streams; hashlib computes fingerprints. Atomic replacement on the same filesystem prevents readers seeing partially written files.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code37')">Copy code</button><pre id="code37">import gzip, hashlib, os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+with TemporaryDirectory() as folder:
+    p = Path(folder) / "data.gz"
+    tmp = p.with_suffix(".tmp")
+    payload = b"abc"
+    tmp.write_bytes(gzip.compress(payload))
+    os.replace(tmp, p)
+    print(gzip.decompress(p.read_bytes()).decode())
+    print(hashlib.sha256(payload).hexdigest()[:8])</pre><h3>Expected output</h3><pre>abc
+ba7816bf</pre><h3>Practice challenge</h3><p>Create a manifest with row count and checksum; verify it before loading.</p></section><section id="lab38"><small>LAB 38</small><h2>Interview lab: complexity and deduplication</h2><div class="lesson"><h3>Understand the concept</h3><p>Algorithmic complexity describes how resource usage grows with input size. A single scan is O(n); nested scans may be O(n squared); sorting is typically O(n log n). Hash membership is typically O(1) on average.</p><h3>Why data engineers need it</h3><p>Deduplicate records with a set while preserving order, select efficient lookup structures and explain tradeoffs in interviews.</p><h3>Start with a small example</h3><p>Save this example as a separate .py file and run it using your selected Python interpreter.</p><button onclick="copyCode(this,'mini38')">Copy code</button><pre id="mini38">ids = [3, 1, 3, 2]
+print(list(dict.fromkeys(ids)))</pre><h4>Expected result</h4><pre class="output">[3, 1, 2]</pre><aside><strong>Common mistake:</strong> Sets consume extra memory and require hashable keys. Big-O does not capture all real-world runtime costs.</aside><h3>Apply it in a practical lab</h3></div><p>A hash set typically provides average constant-time membership. Sorting costs O(n log n); scanning a list for every item can cost O(n squared). Preserve ordering when required.</p><div class="flow"><span>Input</span> → <span>Process</span> → <span>Output</span></div><h3>Code / sample input</h3><button onclick="copyCode(this,'code38')">Copy code</button><pre id="code38">def dedup(records):
+    seen = set()
+    for row in records:
+        if row[0] not in seen:
+            seen.add(row[0])
+            yield row
+print(list(dedup([("A", 1), ("B", 2), ("A", 3)])))</pre><h3>Expected output</h3><pre>[('A', 1), ('B', 2)]</pre><h3>Practice challenge</h3><p>Explain first-wins versus last-wins, generator versus list, shallow versus deep copy, GIL, and SQL versus Python transformations.</p></section></main><script>async function copyCode(b,id){let t=document.getElementById(id).textContent;try{await navigator.clipboard.writeText(t)}catch(e){let a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();let ok=document.execCommand('copy');a.remove();if(!ok){b.textContent='Select code manually';return}}b.textContent='Copied!';setTimeout(()=>b.textContent='Copy code',1500)}function filterLabs(){let q=document.getElementById('search').value.toLowerCase();document.querySelectorAll('section').forEach(s=>s.hidden=!s.textContent.toLowerCase().includes(q))}</script></html>
