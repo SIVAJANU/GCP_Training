@@ -1,0 +1,181 @@
+APACHE AIRFLOW 3.4.1 — LOCAL INSTALLATION FOR STUDENTS
+
+Windows 10/11 | WSL 2 | Ubuntu | Docker Desktop | Python DAGs
+
+1. Prerequisites and official websites
+
+-   Supported 64-bit Windows 10/11 (check Docker’s current Windows requirements below), hardware virtualization enabled in BIOS/UEFI, internet access and permission to install software.
+-   Recommended laptop: 16 GB RAM, 4 CPU cores, 20 GB free disk space. Allocate at least 4 GB memory to Docker, ideally 8 GB.
+-   WSL installation: https://learn.microsoft.com/windows/wsl/install
+-   Ubuntu: https://ubuntu.com/desktop/wsl
+-   Docker Desktop download and requirements: https://docs.docker.com/desktop/setup/install/windows-install/
+-   Docker WSL integration: https://docs.docker.com/desktop/features/wsl/
+-   Airflow documentation: https://airflow.apache.org/docs/apache-airflow/3.4.1/
+-   VS Code (optional editor): https://code.visualstudio.com/download
+-   Python (optional for separate Python practice): https://www.python.org/downloads/
+
+Docker Desktop includes Docker Compose and the Airflow image includes Python. Do not install Airflow using pip on native Windows for this exercise. No GCP account is required. Docker Desktop licensing may apply to organizational use.
+
+2. Install WSL and Ubuntu
+
+Open Windows PowerShell as Administrator. First check existing installations:
+
+    wsl --list --verbose
+    wsl --version
+
+If WSL and Ubuntu are not installed, run:
+
+    wsl --install -d Ubuntu
+
+Restart Windows when requested. Open Ubuntu from Start menu and create a Linux username and password. Password characters are not displayed while typing.
+
+In PowerShell, verify:
+
+    wsl --update
+    wsl --set-default-version 2
+    wsl --list --verbose
+    wsl --status
+
+Ubuntu should show VERSION 2. If an existing Ubuntu distribution shows VERSION 1, back up important files and run wsl --set-version Ubuntu 2. If Ubuntu already exists, do not reinstall it. A Stopped state is normal before launching it.
+
+3. Install Docker Desktop
+
+Visit the Docker Desktop Windows installation link in section 1. Download the installer matching your CPU architecture, run it, select the WSL 2 backend where offered, and launch Docker Desktop. Accept applicable terms and wait until the engine is running.
+
+In Docker Desktop Settings > General, enable the WSL 2 based engine if the option is shown. In Settings > Resources > WSL Integration, enable Ubuntu and select Apply & Restart. Use Linux containers, not Windows containers.
+
+Open Ubuntu from the Start menu. All remaining shell commands are run in Ubuntu unless specified otherwise.
+
+    docker --version
+    docker compose version
+    docker run --rm hello-world
+
+Expected: Hello from Docker! Compose should be v2.14.0 or newer. Do not install another Docker daemon inside Ubuntu.
+
+4. Prepare the project (Ubuntu terminal)
+
+    sudo apt update
+    sudo apt install -y curl nano
+    mkdir -p ~/airflow
+    cd ~/airflow
+    curl -fL -o docker-compose.yaml https://airflow.apache.org/docs/apache-airflow/3.4.1/docker-compose.yaml
+    mkdir -p dags logs plugins config
+    ls -la
+
+If curl fails, stop and check the URL and internet connection. Do not proceed with a missing YAML file.
+
+For a NEW project only, create the environment file:
+
+    printf 'AIRFLOW_UID=%s\n' "$(id -u)" > .env
+    chmod 600 .env
+
+Do not overwrite an existing .env file. For a new project, generate a persistent Fernet encryption key using the Airflow image:
+
+    docker run --rm --entrypoint python apache/airflow:3.4.1 -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())' | sed 's/^/FERNET_KEY=/' >> .env
+
+Keep the key private and do not regenerate it on every restart. Existing installations with encrypted credentials must retain their original key. If the command fails, resolve the error before continuing.
+
+Open the Compose file:
+
+    nano docker-compose.yaml
+
+Find the API server’s published port (8080:8080) and change it to “127.0.0.1:8080:8080” to restrict access to the local host. Preserve YAML indentation. Save with Ctrl+O, Enter, Ctrl+X. Validate:
+
+    docker compose config --quiet
+    docker compose config --services
+
+5. Initialize and start Airflow
+
+    cd ~/airflow
+    docker compose up airflow-init
+
+Wait for database initialization and exit code 0. The init container exiting successfully is normal. If initialization fails, inspect the logs before continuing.
+
+    docker compose up -d
+    docker compose ps
+
+Wait until the long-running services are ready. Typical services: airflow-api-server, airflow-scheduler, airflow-dag-processor, airflow-worker, airflow-triggerer, postgres, redis. PostgreSQL stores metadata; Redis brokers Celery messages; the worker executes tasks; the scheduler coordinates execution; the DAG processor parses files; the API server provides the UI; the triggerer handles deferrable tasks.
+
+6. Login (Windows browser)
+
+Open http://localhost:8080
+
+Default classroom credentials: username airflow, password airflow (unless changed in configuration). Never expose this quick-start environment to the internet or use real production credentials/data.
+
+7. Create the first Python DAG (Ubuntu)
+
+    cd ~/airflow
+    nano dags/hello_world.py
+
+Paste this Python code:
+
+    from datetime import datetime, timezone
+    from airflow.sdk import dag, task
+
+    @dag(
+        dag_id="hello_world_dag",
+        start_date=datetime(2026, 1, 1, tzinfo=timezone.utc),
+        schedule=None,
+        catchup=False,
+        tags=["training"],
+    )
+    def hello_world_pipeline():
+        @task
+        def say_hello():
+            print("Hello World from Apache Airflow!")
+        say_hello()
+
+    hello_world_pipeline()
+
+Save with Ctrl+O, Enter, Ctrl+X. Refresh the UI after the DAG processor discovers the file. Search hello_world_dag, unpause if needed, trigger a run, select say_hello and view Logs. Expected message: Hello World from Apache Airflow! Expected task state: success.
+
+Optional VS Code: install VS Code on Windows and the WSL extension (Microsoft). From Ubuntu run cd ~/airflow then code . to edit the Linux project.
+
+8. Useful commands (Ubuntu, from ~/airflow)
+
+    docker compose ps
+    docker compose ps -a
+    docker compose config --services
+    docker compose logs --tail=100
+    docker compose logs -f airflow-scheduler
+    docker compose exec airflow-scheduler airflow version
+    docker compose exec airflow-scheduler airflow dags list
+    docker compose exec airflow-scheduler airflow dags list-import-errors
+    docker compose exec airflow-scheduler airflow dags unpause hello_world_dag
+    docker compose exec airflow-scheduler airflow dags trigger hello_world_dag
+    docker stats
+
+Ctrl+C exits live log viewing or docker stats. Check actual service names with config –services if a service name differs. Use airflow dags –help for CLI options.
+
+9. Stop and resume after class
+
+    cd ~/airflow
+    docker compose stop
+
+Next class, launch Docker Desktop and Ubuntu, then:
+
+    cd ~/airflow
+    docker compose up -d
+    docker compose ps
+
+docker compose down removes containers and networks but normally retains named volumes. Do NOT use docker compose down -v unless you intentionally want to delete stored metadata and execution history. Keep your DAG files and .env backed up securely.
+
+10. Troubleshooting
+
+-   Docker command not found: enable Ubuntu integration in Docker Desktop and reopen Ubuntu.
+-   Cannot connect to daemon: start Docker Desktop and wait for engine readiness.
+-   WSL already exists: check wsl –list –verbose rather than reinstalling.
+-   Port 8080 occupied: change the host mapping to 127.0.0.1:8081:8080, run docker compose up -d and open http://localhost:8081.
+-   Unhealthy or restarting containers: inspect docker compose ps -a and docker compose logs –tail=100; check available RAM and disk space.
+-   FERNET_KEY warning: check that the project .env contains a valid key without displaying it publicly.
+-   Init container exited with code 0: normal, not an error.
+-   DAG missing: verify the file is under ~/airflow/dags, wait for parsing, and check import errors and DAG processor logs.
+-   Permission denied: check AIRFLOW_UID matches id -u; avoid using chmod 777 or running all services as root.
+
+11. Completion checklist
+
+[ ] WSL 2 and Ubuntu installed [ ] Docker Desktop running and Ubuntu integration enabled [ ] Docker Hello World successful [ ] Airflow Compose file downloaded and validated [ ] Airflow init exited with code 0 [ ] Services running and UI accessible [ ] Hello World DAG visible and successful [ ] Able to stop and resume Airflow
+
+Official Airflow Docker guide: https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/
+
+Scope: Windows classroom setup using Airflow 3.4.1, matching the trainer’s installation. Not a production deployment. Student hardware, Windows permissions and network policies may vary. Commands have not been executed on each student’s computer.
