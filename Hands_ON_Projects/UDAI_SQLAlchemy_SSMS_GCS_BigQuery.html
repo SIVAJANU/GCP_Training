@@ -1,0 +1,165 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UDAI | SQL Server to GCS to BigQuery</title><style>*{box-sizing:border-box}body{margin:0;background:#eef3f9;color:#17263a;font:16px/1.65 system-ui,sans-serif}header{background:#102c50;color:white;padding:42px max(5%,calc((100% - 1000px)/2));}header h1{font-size:clamp(27px,5vw,46px);line-height:1.15;margin:12px 0}main{max-width:1000px;margin:auto;padding:20px}section,nav{background:white;border:1px solid #dbe5ef;border-radius:14px;padding:24px;margin:18px 0}h2{color:#164c84;font-size:23px;line-height:1.3}a{color:#155b9e}nav a{display:block;padding:3px}table{border-collapse:collapse;width:100%;font-size:14px;overflow-wrap:anywhere}td,th{padding:10px;border-bottom:1px solid #dbe5ef;text-align:left}th{background:#e7f0fa}.flow{background:#e8f3ff;padding:18px;border-radius:8px;font-weight:700;color:#164c84}.code{background:#142238;color:#e9f1fc;border-radius:9px;margin:15px 0;overflow:hidden}.bar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#203550;font-size:12px}button{border:1px solid #aac2df;border-radius:6px;background:#fff;color:#164c84;padding:6px 12px;cursor:pointer;font-weight:600}pre{margin:0;padding:16px;overflow:auto;font:13px/1.6 Consolas,monospace;tab-size:4}.check{display:block;padding:8px;border-bottom:1px solid #eee}footer{padding:25px;text-align:center;color:#53667e}@media print{body{background:white}section{break-inside:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere}.code{background:#f4f4f4;color:#111}button,nav{display:none}}</style><header><small>UDAI TRAININGS · DATA ENGINEERING LAB</small><h1>SQL Server → GCS → BigQuery</h1><p>SQLAlchemy · PyODBC · Pandas · Google Cloud Storage · External Tables</p><small>Beginner-friendly, reusable Windows hands-on guide</small></header><main><nav><b>Learning roadmap</b><div id="toc"></div></nav><section><h2>01 · Architecture & prerequisites</h2><p>Extract a local SQL Server table using SQLAlchemy and PyODBC, convert it to CSV with Pandas, upload to Google Cloud Storage, then query the file using a BigQuery external table. SSMS is the management interface; Python connects to the database engine.</p><div class="flow">SQL Server → SQLAlchemy / PyODBC → Pandas → CSV → GCS → BigQuery external table</div><table><tr><th>Setting</th><th>Value</th></tr><tr><td>Server</td><td>localhost</td></tr><tr><td>Authentication</td><td>Windows Authentication</td></tr><tr><td>Practice database</td><td>udai_training (new)</td></tr><tr><td>Table</td><td>dbo.employees (new)</td></tr><tr><td>Project</td><td>booming-tooling-475105-r1</td></tr><tr><td>Bucket / dataset</td><td>iceberge_tables</td></tr><tr><td>Region</td><td>us-central1</td></tr><tr><td>Destination</td><td>sqlserver_export/employees.csv</td></tr></table><p>Use native Windows Python, VS Code, SSMS, Microsoft ODBC Driver 18 and Google Cloud CLI. No Dataflow or Composer is required. The sample table is chosen for this lab; the screenshot did not identify a source table.</p></section><section><h2>02 · Create source data in SSMS</h2><p>Connect using localhost and Windows Authentication. Run this script once. It creates a separate database and resets only the sample employees table. Do not run DROP on valuable data.</p><div class="code"><div class="bar"><span>SQL Server SQL</span><button onclick="copy(this)">Copy code</button></div><pre><code>USE master;
+GO
+IF DB_ID(&#x27;udai_training&#x27;) IS NULL
+    CREATE DATABASE udai_training;
+GO
+USE udai_training;
+GO
+DROP TABLE IF EXISTS dbo.employees;
+CREATE TABLE dbo.employees (
+    employee_id INT PRIMARY KEY,
+    employee_name VARCHAR(100),
+    department VARCHAR(50),
+    salary DECIMAL(12,2),
+    joining_date DATE,
+    city VARCHAR(100)
+);
+INSERT INTO dbo.employees VALUES
+(101,&#x27;Ravi&#x27;,&#x27;IT&#x27;,75000,&#x27;2023-01-15&#x27;,&#x27;Hyderabad&#x27;),
+(102,&#x27;Priya&#x27;,&#x27;HR&#x27;,55000,&#x27;2022-06-20&#x27;,&#x27;Bangalore&#x27;),
+(103,&#x27;Suresh&#x27;,&#x27;Finance&#x27;,65000,&#x27;2021-03-10&#x27;,&#x27;Chennai&#x27;),
+(104,&#x27;Divya&#x27;,&#x27;IT&#x27;,85000,&#x27;2024-02-25&#x27;,&#x27;Hyderabad&#x27;),
+(105,&#x27;Kiran&#x27;,&#x27;Sales&#x27;,50000,&#x27;2023-08-12&#x27;,&#x27;Mumbai&#x27;);
+SELECT * FROM dbo.employees ORDER BY employee_id;
+SELECT COUNT(*) AS total_records, SUM(salary) AS total_salary
+FROM dbo.employees;</code></pre></div><p><b>Expected:</b> 5 rows; total salary 330000.00.</p></section><section><h2>03 · Set up Windows Python</h2><p>Install <a href="https://learn.microsoft.com/en-us/sql/connect/odbc/download-odbc-driver-for-sql-server">ODBC Driver 18</a> and <a href="https://cloud.google.com/sdk/docs/install">Google Cloud CLI</a>. Open a PowerShell terminal in VS Code.</p><div class="code"><div class="bar"><span>PowerShell</span><button onclick="copy(this)">Copy code</button></div><pre><code>mkdir sqlserver_to_gcs
+cd sqlserver_to_gcs
+python --version
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install sqlalchemy pyodbc pandas google-cloud-storage
+python -c &quot;import pyodbc; print(pyodbc.drivers())&quot;</code></pre></div><p>Expected driver list includes ODBC Driver 18 for SQL Server. If activation is blocked, use the following command for the current terminal only, then retry activation.</p><div class="code"><div class="bar"><span>PowerShell</span><button onclick="copy(this)">Copy code</button></div><pre><code>Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass</code></pre></div><p>Save the following as requirements.txt for future installations.</p><div class="code"><div class="bar"><span>requirements.txt</span><button onclick="copy(this)">Copy code</button></div><pre><code>sqlalchemy
+pyodbc
+pandas
+google-cloud-storage</code></pre></div></section><section><h2>04 · Test SQLAlchemy connection</h2><p>Save as db.py. SQLAlchemy manages connections; PyODBC uses the installed ODBC driver. Trusted_Connection uses your Windows identity. TrustServerCertificate matches the screenshot but bypasses certificate validation; use a trusted certificate in production.</p><div class="code"><div class="bar"><span>python</span><button onclick="copy(this)">Copy code</button></div><pre><code>from sqlalchemy import create_engine, text
+from sqlalchemy.engine import URL
+
+def create_sql_engine():
+    odbc = (
+        &quot;DRIVER={ODBC Driver 18 for SQL Server};&quot;
+        &quot;SERVER=localhost;&quot;
+        &quot;DATABASE=udai_training;&quot;
+        &quot;Trusted_Connection=yes;&quot;
+        &quot;Encrypt=yes;&quot;
+        &quot;TrustServerCertificate=yes;&quot;
+    )
+    return create_engine(URL.create(
+        &quot;mssql+pyodbc&quot;, query={&quot;odbc_connect&quot;: odbc}
+    ), pool_pre_ping=True)</code></pre></div><p>Save as test_sql.py and run python test_sql.py.</p><div class="code"><div class="bar"><span>python</span><button onclick="copy(this)">Copy code</button></div><pre><code>from db import create_sql_engine
+from sqlalchemy import text
+engine = create_sql_engine()
+try:
+    with engine.connect() as conn:
+        print(conn.execute(text(&quot;SELECT DB_NAME(), SUSER_SNAME()&quot;)).fetchone())
+finally:
+    engine.dispose()</code></pre></div><p>Expected: udai_training and your Windows login.</p></section><section><h2>05 · Extract SQL data into CSV</h2><p>Save as extract.py. read_sql_query executes the SQL and returns a DataFrame. coerce_float=False preserves Decimal values; index=False prevents an unwanted CSV index column.</p><div class="code"><div class="bar"><span>python</span><button onclick="copy(this)">Copy code</button></div><pre><code>import pandas as pd
+from pathlib import Path
+from sqlalchemy import text
+from db import create_sql_engine
+
+QUERY = &quot;SELECT * FROM dbo.employees ORDER BY employee_id&quot;
+FILE = Path(&quot;output/employees.csv&quot;)
+
+def extract_csv():
+    engine = create_sql_engine()
+    try:
+        with engine.connect() as conn:
+            df = pd.read_sql_query(text(QUERY), conn, coerce_float=False)
+        if df.empty or df.employee_id.isna().any() or df.employee_id.duplicated().any():
+            raise ValueError(&quot;Source validation failed&quot;)
+        FILE.parent.mkdir(parents=True, exist_ok=True)
+        df.to_csv(FILE, index=False, encoding=&quot;utf-8&quot;)
+        print(f&quot;Extracted {len(df)} rows to {FILE}&quot;)
+        return FILE, len(df)
+    finally:
+        engine.dispose()
+
+if __name__ == &quot;__main__&quot;:
+    extract_csv()</code></pre></div><div class="code"><div class="bar"><span>PowerShell</span><button onclick="copy(this)">Copy code</button></div><pre><code>python extract.py</code></pre></div><p>Expected: Extracted 5 rows to output/employees.csv.</p><div class="code"><div class="bar"><span>Expected CSV</span><button onclick="copy(this)">Copy code</button></div><pre><code>employee_id,employee_name,department,salary,joining_date,city
+101,Ravi,IT,75000.00,2023-01-15,Hyderabad
+102,Priya,HR,55000.00,2022-06-20,Bangalore
+103,Suresh,Finance,65000.00,2021-03-10,Chennai
+104,Divya,IT,85000.00,2024-02-25,Hyderabad
+105,Kiran,Sales,50000.00,2023-08-12,Mumbai</code></pre></div></section><section><h2>06 · Authenticate to Google Cloud</h2><p>Use your existing project and bucket. Check that billing is enabled and that the bucket and BigQuery dataset are both in us-central1. ADC supplies credentials to Python; CLI login supplies credentials to gcloud. No service account key is needed for this local lab.</p><div class="code"><div class="bar"><span>PowerShell</span><button onclick="copy(this)">Copy code</button></div><pre><code>gcloud --version
+gcloud auth login
+gcloud config set project booming-tooling-475105-r1
+gcloud services enable storage.googleapis.com bigquery.googleapis.com
+gcloud auth application-default login
+gcloud auth application-default set-quota-project booming-tooling-475105-r1
+gcloud storage ls gs://iceberge_tables/</code></pre></div><p>Your account needs Storage Object User on the bucket (or equivalent permissions), BigQuery Job User on the project and BigQuery Data Editor on the destination dataset for table creation. ADC quota project setup may also require serviceusage.services.use. Ask an administrator if permissions are missing.</p></section><section><h2>07 · Upload CSV to GCS</h2><p>Save as upload.py. The prefix is created automatically. Re-running replaces the live object at the same path, subject to IAM and retention settings. This path is separate from your Iceberg warehouse.</p><div class="code"><div class="bar"><span>python</span><button onclick="copy(this)">Copy code</button></div><pre><code>from google.cloud import storage
+from pathlib import Path
+
+PROJECT = &quot;booming-tooling-475105-r1&quot;
+BUCKET = &quot;iceberge_tables&quot;
+OBJECT = &quot;sqlserver_export/employees.csv&quot;
+
+def upload_csv(file_path):
+    client = storage.Client(project=PROJECT)
+    blob = client.bucket(BUCKET).blob(OBJECT)
+    blob.upload_from_filename(str(file_path), content_type=&quot;text/csv&quot;)
+    uri = f&quot;gs://{BUCKET}/{OBJECT}&quot;
+    print(f&quot;Uploaded: {uri}&quot;)
+    return uri
+
+if __name__ == &quot;__main__&quot;:
+    upload_csv(Path(&quot;output/employees.csv&quot;))</code></pre></div><div class="code"><div class="bar"><span>PowerShell</span><button onclick="copy(this)">Copy code</button></div><pre><code>python upload.py
+gcloud storage ls gs://iceberge_tables/sqlserver_export/
+gcloud storage cat gs://iceberge_tables/sqlserver_export/employees.csv</code></pre></div><p><a href="https://console.cloud.google.com/storage/browser/iceberge_tables/sqlserver_export?project=booming-tooling-475105-r1">Open destination in GCP Console</a>.</p></section><section><h2>08 · Run the complete pipeline</h2><p>Save as main.py alongside db.py, extract.py and upload.py. This orchestrates the reusable modules with logging and propagates errors to the caller.</p><div class="code"><div class="bar"><span>python</span><button onclick="copy(this)">Copy code</button></div><pre><code>import logging
+from extract import extract_csv
+from upload import upload_csv
+
+logging.basicConfig(level=logging.INFO,
+    format=&quot;%(asctime)s | %(levelname)s | %(message)s&quot;)
+
+def main():
+    try:
+        logging.info(&quot;Pipeline started&quot;)
+        file_path, rows = extract_csv()
+        uri = upload_csv(file_path)
+        logging.info(&quot;Success: %s rows -&gt; %s&quot;, rows, uri)
+    except Exception:
+        logging.exception(&quot;Pipeline failed&quot;)
+        raise
+
+if __name__ == &quot;__main__&quot;:
+    main()</code></pre></div><div class="code"><div class="bar"><span>PowerShell</span><button onclick="copy(this)">Copy code</button></div><pre><code>python main.py</code></pre></div><p>Expected: Success: 5 rows → gs://iceberge_tables/sqlserver_export/employees.csv.</p></section><section><h2>09 · Create BigQuery external table</h2><p>Open BigQuery SQL editor. Use the existing iceberge_tables dataset in us-central1 and set query processing location to us-central1 if needed. The external table stores metadata, not a separate copy of the CSV. No BigLake connection is needed for this standard external table; querying users need access to the underlying GCS object.</p><div class="code"><div class="bar"><span>BigQuery GoogleSQL</span><button onclick="copy(this)">Copy code</button></div><pre><code>CREATE OR REPLACE EXTERNAL TABLE
+`booming-tooling-475105-r1.iceberge_tables.sqlserver_employees_ext`
+(
+    employee_id INT64,
+    employee_name STRING,
+    department STRING,
+    salary NUMERIC,
+    joining_date DATE,
+    city STRING
+)
+OPTIONS (
+    format = &#x27;CSV&#x27;,
+    uris = [&#x27;gs://iceberge_tables/sqlserver_export/employees.csv&#x27;],
+    skip_leading_rows = 1
+);</code></pre></div><div class="code"><div class="bar"><span>BigQuery GoogleSQL</span><button onclick="copy(this)">Copy code</button></div><pre><code>SELECT *
+FROM `booming-tooling-475105-r1.iceberge_tables.sqlserver_employees_ext`
+ORDER BY employee_id;
+
+SELECT COUNT(*) AS total_records, SUM(salary) AS total_salary
+FROM `booming-tooling-475105-r1.iceberge_tables.sqlserver_employees_ext`;
+
+SELECT department, COUNT(*) AS employee_count, SUM(salary) AS total_salary
+FROM `booming-tooling-475105-r1.iceberge_tables.sqlserver_employees_ext`
+GROUP BY department ORDER BY total_salary DESC;</code></pre></div><p>Expected count: 5; salary sum: 330000. Compare these against SSMS.</p><table><tr><th>Department</th><th>Count</th><th>Salary</th></tr><tr><td>IT</td><td>2</td><td>160000</td></tr><tr><td>Finance</td><td>1</td><td>65000</td></tr><tr><td>HR</td><td>1</td><td>55000</td></tr><tr><td>Sales</td><td>1</td><td>50000</td></tr></table></section><section><h2>10 · Advanced practice</h2><p><b>Chunking:</b> use smaller DataFrames for large tables. The following is an alternative extraction script; upload the resulting file only after extraction completes.</p><div class="code"><div class="bar"><span>python</span><button onclick="copy(this)">Copy code</button></div><pre><code>from db import create_sql_engine
+from sqlalchemy import text
+import pandas as pd
+from pathlib import Path
+
+path = Path(&quot;output/employees.csv&quot;)
+path.parent.mkdir(exist_ok=True)
+engine = create_sql_engine()
+try:
+    with engine.connect() as conn:
+        for i, chunk in enumerate(pd.read_sql_query(
+            text(&quot;SELECT * FROM dbo.employees ORDER BY employee_id&quot;),
+            conn, chunksize=100000, coerce_float=False)):
+            chunk.to_csv(path, mode=&quot;w&quot; if i == 0 else &quot;a&quot;,
+                         header=(i == 0), index=False, encoding=&quot;utf-8&quot;)
+finally:
+    engine.dispose()</code></pre></div><p><b>Direct upload:</b> for small datasets, use blob.upload_from_string(df.to_csv(index=False), content_type="text/csv"). For historical extracts use timestamped object names; update the external table URI deliberately to avoid counting multiple full snapshots. For incremental extraction, use a persisted watermark or SQL Server CDC/Change Tracking and handle updates and deletes.</p></section><section><h2>11 · Troubleshooting, cost & interview notes</h2><table><tr><th>Error</th><th>Action</th></tr><tr><td>IM002</td><td>Install matching ODBC driver and verify pyodbc.drivers().</td></tr><tr><td>Login failed</td><td>Check Windows identity and database access.</td></tr><tr><td>Server not found</td><td>Check SQL Server service and instance name.</td></tr><tr><td>DefaultCredentialsError</td><td>Run gcloud auth application-default login.</td></tr><tr><td>403</td><td>Check IAM for the ADC account and quota project.</td></tr><tr><td>404</td><td>Check bucket and object names.</td></tr><tr><td>BigQuery location error</td><td>Use us-central1 for both bucket and dataset.</td></tr><tr><td>CSV parsing error</td><td>Check header, schema, date format and quoted fields.</td></tr></table><p>SQLAlchemy is a database toolkit, not a complete ETL service. Connection pooling reuses database connections. External tables read files at query time; native tables store data in BigQuery. CSV is easy to inspect but lacks embedded types; Parquet is often better for analytics. GCS storage/operations and BigQuery queries can incur charges; no paid compute service is required for this lab.</p><p>Optional cleanup (only the objects created by this lab):</p><div class="code"><div class="bar"><span>BigQuery GoogleSQL</span><button onclick="copy(this)">Copy code</button></div><pre><code>DROP EXTERNAL TABLE IF EXISTS `booming-tooling-475105-r1.iceberge_tables.sqlserver_employees_ext`;</code></pre></div><div class="code"><div class="bar"><span>PowerShell</span><button onclick="copy(this)">Copy code</button></div><pre><code>gcloud storage rm gs://iceberge_tables/sqlserver_export/employees.csv</code></pre></div><p>Do not delete the shared bucket or existing Iceberg files.</p></section><section><h2>12 · Completion checklist</h2><label class="check"><input type="checkbox" data-i="0"> Create source table and validate 5 rows</label><label class="check"><input type="checkbox" data-i="1"> Install ODBC and Python dependencies</label><label class="check"><input type="checkbox" data-i="2"> Test SQLAlchemy connection</label><label class="check"><input type="checkbox" data-i="3"> Generate and inspect CSV</label><label class="check"><input type="checkbox" data-i="4"> Configure ADC and IAM</label><label class="check"><input type="checkbox" data-i="5"> Upload CSV to GCS</label><label class="check"><input type="checkbox" data-i="6"> Run main.py</label><label class="check"><input type="checkbox" data-i="7"> Create external table</label><label class="check"><input type="checkbox" data-i="8"> Compare source and target totals</label><label class="check"><input type="checkbox" data-i="9"> Review costs and cleanup</label></section></main><footer>UDAI · Upskilling | Data | AI Engineering | Innovation<br>Rise with Data, &amp; Lead with AI to Innovate Future.<br>Expected outputs are illustrative; code has not been run against your environment.</footer><script>document.querySelectorAll('section').forEach((s,i)=>{s.id='step'+i;let a=document.createElement('a');a.href='#'+s.id;a.textContent=s.querySelector('h2').textContent;document.querySelector('#toc').append(a)});async function copy(b){let t=b.closest('.code').querySelector('code').textContent;try{await navigator.clipboard.writeText(t)}catch(e){let a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();if(!document.execCommand('copy')){a.remove();b.textContent='Select code manually';return}a.remove()}b.textContent='Copied!';setTimeout(()=>b.textContent='Copy code',1400)}document.querySelectorAll('.check input').forEach(c=>{try{c.checked=localStorage.getItem('udai-sql-gcs-'+c.dataset.i)==='1';c.onchange=()=>localStorage.setItem('udai-sql-gcs-'+c.dataset.i,c.checked?'1':'0')}catch(e){}});</script></html>
