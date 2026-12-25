@@ -82,7 +82,7 @@ with DAG(
         tzinfo=timezone.utc
     ),
 
-    schedule=None,
+    schedule= "0 2 * * *", # runs daily at 2 AM
 
     catchup=False,
 
